@@ -1,0 +1,4 @@
+flask
+elasticsearch
+kibana-api
+requests

@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Dashboard | Kibana Monitoring</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+      background: #fafafa;
+    }
+    .header {
+      background-color: #019c9d;
+      color: #fff;
+      padding: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .header h2 {
+      margin: 0;
+    }
+    .header a {
+      color: #fff;
+      text-decoration: none;
+      font-size: 14px;
+      padding: 8px 12px;
+      border: 1px solid #fff;
+      border-radius: 4px;
+      transition: background 0.3s;
+    }
+    .header a:hover {
+      background-color: #005999;
+    }
+    .content {
+      padding: 10px;
+    }
+    .iframe-container {
+      margin-top: 20px;
+      text-align: center;
+    }
+    .widgets {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+      justify-content: center;
+    }
+    .widget-btn {
+      padding: 10px 20px;
+      border: 2px solid #019c9d;
+      border-radius: 4px;
+      background: white;
+      color: #019c9d;
+      cursor: pointer;
+      font-size: 16px;
+      transition: all 0.3s;
+    }
+    .widget-btn:hover {
+      background: #019c9d;
+      color: white;
+    }
+    .widget-btn.active {
+      background: #019c9d;
+      color: white;
+    }
+    iframe {
+      border: 1px solid #ccc;
+      border-radius: 4px;
+      min-height: 600px;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h2>Welcome to Kibana, {{ username }} </h2>
+    <!-- (Role: {{ role }}) -->
+    <a href="/logout">Logout</a>
+  </div>
+  <div class="content">
+    {% if role == 'super_admin' %}
+    <div class="widgets">
+      <button class="widget-btn active" data-target="app-monitoring">App Monitoring</button>
+      <button class="widget-btn" data-target="server-monitoring">Server Monitoring</button>
+    </div>
+    {% endif %}
+    <div class="iframe-container" id="app-monitoring">
+      {{ app_monitoring_iframe|safe }}
+    </div>
+    {% if role == 'super_admin' %}
+    <div class="iframe-container" id="server-monitoring" style="display: none;">
+      {{ server_monitoring_iframe|safe }}
+    </div>
+    {% endif %}
+  </div>
+  {% if role == 'super_admin' %}
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      const widgets = document.querySelectorAll('.widget-btn');
+      const iframes = document.querySelectorAll('.iframe-container');
+      
+      widgets.forEach(widget => {
+        widget.addEventListener('click', function() {
+          // Update active state of buttons
+          widgets.forEach(w => w.classList.remove('active'));
+          this.classList.add('active');
+          
+          // Show/hide corresponding iframe
+          const target = this.dataset.target;
+          iframes.forEach(iframe => {
+            iframe.style.display = iframe.id === target ? 'block' : 'none';
+          });
+        });
+      });
+    });
+  </script>
+  {% endif %}
+</body>
+</html>
